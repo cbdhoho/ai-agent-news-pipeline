@@ -1,0 +1,8 @@
+# 호스트에서 실행하는 Producer에 필요한 패키지입니다. Flink Consumer 패키지는 Dockerfile에서 설치합니다.
+beautifulsoup4==4.13.3
+feedparser==6.0.11
+kafka-python==2.0.4
+psycopg2-binary==2.9.10
+python-dotenv==1.0.1
+requests==2.32.5
+pytest

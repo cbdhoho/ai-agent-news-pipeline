@@ -1,0 +1,84 @@
+1. 수집원별 저장 건수, 주제 일치, 가공 상태
+   source    | total | topic_match | complete | fallback | with_embedding 
+-------------+-------+-------------+----------+----------+----------------
+ 테스트      |     1 |           1 |        1 |        0 |              1
+ AI타임스    |    53 |           9 |       53 |        0 |             53
+ GeekNews    |    24 |           6 |       24 |        0 |             24
+ ZDNet Korea |    30 |           5 |       30 |        0 |             30
+(4 rows)
+
+2. 중복 URL (0행이어야 정상)
+ url | count 
+-----+-------
+(0 rows)
+
+3. 카테고리 분포
+    category    | category_source | count 
+----------------+-----------------+-------
+ 산업·투자      | gms             |    30
+ AI_서비스·제품 | gms             |    26
+ AI_모델·연구   | gms             |    18
+ 정책·규제      | gms             |    11
+ 반도체·인프라  | gms             |     7
+ 개발·오픈소스  | gms             |     6
+ AI_에이전트    | gms             |     4
+ 보안           | gms             |     3
+ IT_일반        | gms             |     3
+(9 rows)
+
+4. 필수 값·형식 점검 (모두 0이어야 정상)
+ html_left | future_published | empty_required | wrong_dims 
+-----------+------------------+----------------+------------
+         0 |                0 |              0 |          0
+(1 row)
+
+5. 내용이 바뀌어 갱신된 기사 (id 유지, updated_at 기록)
+ id  | source |                        title                         |      first_collected_at       |          updated_at           
+-----+--------+------------------------------------------------------+-------------------------------+-------------------------------
+ 101 | 테스트 | 테스트 기사: 사내 업무를 돕는 AI 에이전트와 MCP 연동 | 2026-11-13 03:07:29.015199+00 | 2026-11-13 03:08:43.411972+00
+(1 row)
+
+6. news 오류 메시지 (dead letter)
+  stage   |       reason       | count 
+----------+--------------------+-------
+ parse    | invalid_json       |     2
+ parse    | not_object         |     2
+ validate | empty_content      |     2
+ validate | missing_url        |     2
+ validate | naive_published_at |     2
+(5 rows)
+
+7. 최근 AI 에이전트 기사
+   source    |         published_at         |                                 title                                  |   category   |   topic_keywords    |                              keywords                              
+-------------+------------------------------+------------------------------------------------------------------------+--------------+---------------------+--------------------------------------------------------------------
+ ZDNet Korea | 2026-11-13 02:45:30+00       | 위세아이텍, 3분기 흑자로 상반기 적자 만회…누적 영업익 78% 증가         | 산업·투자    | ["에이전트"]        | ["위세아이텍", "영업이익", "매출", "AI 에이전트", "구독형 서비스"]
+ GeekNews    | 2026-11-13 02:29:18+00       | Show GN: Catch Your Mind – MCP로 연결하는 실시간 멀티모달              | AI_모델·연구 | ["agent", "MCP"]    | ["AI", "게임", "멀티모달", "Context", "오픈소스"]
+ 테스트      | 2026-11-13 02:08:41.28406+00 | 테스트 기사: 사내 업무를 돕는 AI 에이전트와 MCP 연동                   | AI_에이전트  | ["에이전트", "MCP"] | ["AI", "에이전트", "업무", "MCP", "보안"]
+ ZDNet Korea | 2026-11-13 01:50:23+00       | 시스코, 1분기 영업익 56억 달러 전년비 66% ↑…네트워킹 성장·비용 감소 효 | 산업·투자    | ["에이전틱"]        | ["시스코", "영업이익", "네트워킹", "매출", "AI 인프라"]
+ ZDNet Korea | 2026-11-13 01:48:32+00       | AI 비서 전화에 지친 사업장…편리함의 대가는 누가 치르나                 | AI_에이전트  | ["에이전트"]        | ["AI", "전화", "사업장", "편리함", "윤리"]
+(5 rows)
+
+8. [F706] user_event 저장 결과 (total = unique_event 이어야 정상)
+ total | unique_event | users | articles 
+-------+--------------+-------+----------
+    30 |           30 |    10 |       22
+(1 row)
+
+ event_type | count | avg_dwell 
+------------+-------+-----------
+ view       |    16 |       142
+ click      |     6 |          
+ like       |     6 |          
+ bookmark   |     1 |          
+ share      |     1 |          
+(5 rows)
+
+9. [F706] user_event 오류 메시지
+  stage   |        reason         | count 
+----------+-----------------------+-------
+ parse    | invalid_json          |     1
+ validate | invalid_dwell_seconds |     1
+ validate | invalid_event_type    |     1
+ validate | missing_user_id       |     1
+(4 rows)
+

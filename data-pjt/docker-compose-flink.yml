@@ -1,0 +1,74 @@
+
+services:
+  jobmanager:
+    container_name: jobmanager
+    build: .
+    image: news-pyflink:2.2.1
+    command: jobmanager
+    group_add:
+      - "1000"
+    env_file:
+      - .env
+    environment:
+      FLINK_PROPERTIES: |
+        jobmanager.rpc.address: jobmanager
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+    volumes:
+      - ./consumer:/opt/flink/consumer
+    networks:
+      - de_net
+    ports:
+      - "8081:8081"
+
+  taskmanager:
+    container_name: taskmanager
+    build: .
+    image: news-pyflink:2.2.1
+    command: taskmanager
+    group_add:
+      - "1000"
+    env_file:
+      - .env
+    environment:
+      FLINK_PROPERTIES: |
+        jobmanager.rpc.address: jobmanager
+        taskmanager.numberOfTaskSlots: 4
+        taskmanager.memory.process.size: 1728m
+        taskmanager.memory.task.off-heap.size: 256m
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+    volumes:
+      - ./consumer:/opt/flink/consumer
+    networks:
+      - de_net
+    depends_on:
+      - jobmanager
+
+  flink_consumer:
+    build: .
+    image: news-pyflink:2.2.1
+    command: ["sh", "/opt/flink/consumer/start_flink.sh"]
+    group_add:
+      - "1000"
+    env_file:
+      - .env
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+    volumes:
+      - ./consumer:/opt/flink/consumer
+    networks:
+      - de_net
+    depends_on:
+      - jobmanager
+      - taskmanager
+    restart: on-failure
+
+
+networks:
+  de_net:
+    external: true

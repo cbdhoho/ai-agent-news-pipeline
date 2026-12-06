@@ -1,0 +1,11 @@
+# 비밀 설정
+.env
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# 실행 로그
+logs/
